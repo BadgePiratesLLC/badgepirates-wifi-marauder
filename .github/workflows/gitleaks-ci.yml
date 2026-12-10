@@ -1,0 +1,40 @@
+# Server-side secret gate (Nexus 3a101a1c, Kevin 12-09 rule: "Every code
+# release must go through a security audit for keys"). Catches a secret even
+# on a host that skipped the local .githooks/pre-commit + pre-push setup, or
+# a commit pushed with --no-verify. Required status check on main via
+# branch protection once branch protection is approved for private repos
+# (needs a paid GitHub plan — separate cost decision, Nexus 3a101a1c).
+name: gitleaks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: [self-hosted, localllm]  # repo-scoped runner localllm-badgepirateswifimarauder, avoids private-repo minutes cap
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (push)
+        if: github.event_name == 'push'
+        run: |
+          BEFORE="${{ github.event.before }}"
+          AFTER="${{ github.event.after }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            gitleaks detect --redact -v -c ops/security/gitleaks_extra.toml --source .
+          else
+            gitleaks detect --redact -v -c ops/security/gitleaks_extra.toml --source . --log-opts="$BEFORE..$AFTER"
+          fi
+      - name: gitleaks (pull_request)
+        if: github.event_name == 'pull_request'
+        run: >
+          gitleaks detect --redact -v -c ops/security/gitleaks_extra.toml --source .
+          --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: gitleaks (manual)
+        if: github.event_name == 'workflow_dispatch'
+        run: gitleaks detect --redact -v -c ops/security/gitleaks_extra.toml --source .
