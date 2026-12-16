@@ -5,6 +5,7 @@
 #include "touch_input.h"
 #include "Display.h"
 #include "badge_ui_theme.h"
+#include "debug/bp_debug.h"
 
 extern Display display_obj;
 
@@ -47,6 +48,9 @@ bool touchRead(uint16_t* x, uint16_t* y) {
 int TapDetector::poll(const TouchZone* zones, size_t count) {
   uint16_t x = 0, y = 0;
   bool touched = touchRead(&x, &y);
+#ifdef BP_DEBUG_HOOKS
+  touched = bpDbgTouch(&x, &y, touched);  // Nexus 51bc8ad9: injected @tap
+#endif
 
   if (touched && !_down) {
     // Fresh touch-down: remember which zone (if any) it started in.

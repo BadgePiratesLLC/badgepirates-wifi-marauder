@@ -1,6 +1,7 @@
 #include "encoder_handler.h"
 #include <ESP32RotaryEncoder.h>
 #include "bsideskc_pins.h"
+#include "debug/bp_debug.h"
 
 static RotaryEncoder encoder(ENC_A_PIN, ENC_B_PIN, ENC_BTN_PIN);
 
@@ -25,17 +26,26 @@ void encoder_init() {
 bool encoder_turned_up() {
   bool f = _turnedUp;
   _turnedUp = false;
+#ifdef BP_DEBUG_HOOKS
+  f = bpDbgEncoder(0, f);
+#endif
   return f;
 }
 
 bool encoder_turned_down() {
   bool f = _turnedDown;
   _turnedDown = false;
+#ifdef BP_DEBUG_HOOKS
+  f = bpDbgEncoder(1, f);
+#endif
   return f;
 }
 
 bool encoder_button_pressed() {
   bool f = _buttonPressed;
   _buttonPressed = false;
+#ifdef BP_DEBUG_HOOKS
+  f = bpDbgEncoder(2, f);
+#endif
   return f;
 }

@@ -1,0 +1,19 @@
+# First target of Nexus 51bc8ad9: reproduce and capture the Marauder errors.
+# Walks into the WiFi scan/attack screens via the touch menu and records every
+# serial line + errors. Coordinates are badge_menu.cpp's landscape space
+# (320x240); adjust after the first `shot` shows where the cards are.
+state
+shot 00_boot_menu
+tap 160 110
+wait 800
+state
+shot 01_after_first_card
+# upstream scan screens are TFT_eSPI-drawn, so `shot` will report not-lvgl
+# there - use `still` once the bench webcam (9483826b) is wired.
+press B
+wait 500
+raw scanap
+wait 8000
+raw stopscan
+wait 500
+state
