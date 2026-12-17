@@ -14,12 +14,21 @@ permissions:
   contents: read
 jobs:
   scan:
-    runs-on: [self-hosted, localllm]  # repo-scoped runner localllm-badgepirateswifimarauder, avoids private-repo minutes cap
+    # Public repo: free GitHub-hosted minutes. Never point a public repo at a
+    # self-hosted runner, because a fork PR runs its own workflow file on that
+    # host (Nexus 22768734 / 42651a1d, runner 21 on localllm deregistered).
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: install gitleaks (v8.30.1, sha256-pinned)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gl" && tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/gl" gitleaks
+          echo "$RUNNER_TEMP/gl" >> "$GITHUB_PATH"
       - name: gitleaks (push)
         if: github.event_name == 'push'
         run: |
