@@ -27,3 +27,5 @@ sim/.objs/
 Thumbs.db
 
 # Do NOT ignore esp32marauder-upstream/
+__pycache__/
+*.pyc

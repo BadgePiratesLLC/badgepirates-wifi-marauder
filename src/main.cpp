@@ -39,6 +39,7 @@
 #endif
 
 #include "hardware/encoder_handler.h"
+#include "debug/bp_debug.h"
 #include "hardware/buzzer.h"
 #include "hardware/battery_monitor.h"
 #include "hardware/input_test.h"
@@ -378,11 +379,13 @@ void setup() {
 
   // Initialize power management (auto-sleep, backlight dimming)
   powerManagerInit();
+  bpDebugInit();  // no-op unless BP_DEBUG_HOOKS (Nexus 51bc8ad9)
 }
 
 void loop() {
   currentTime = millis();
 
+  bpDebugPoll();  // before cli_obj: consumes only "@..." lines (Nexus 51bc8ad9)
   cli_obj.main(currentTime);
   wifi_scan_obj.main(currentTime);
 

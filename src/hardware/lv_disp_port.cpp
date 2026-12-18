@@ -16,6 +16,7 @@
 #include "hardware/lv_disp_port.h"
 #include "Display.h"
 #include "badge_ui_theme.h"
+#include "debug/bp_debug.h"
 
 extern Display display_obj;
 
@@ -41,6 +42,9 @@ static uint32_t lv_tick_cb() {
 static void flush_cb(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map) {
     uint32_t w = (uint32_t)(area->x2 - area->x1 + 1);
     uint32_t h = (uint32_t)(area->y2 - area->y1 + 1);
+#ifdef BP_DEBUG_HOOKS
+    bpDbgShotFlush(area->x1, area->y1, (int)w, (int)h, px_map);  // Nexus 51bc8ad9
+#endif
     display_obj.tft.startWrite();
     display_obj.tft.setAddrWindow(area->x1, area->y1, w, h);
     display_obj.tft.pushColors((uint16_t*)px_map, w * h, true);
